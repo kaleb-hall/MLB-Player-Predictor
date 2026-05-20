@@ -1,0 +1,9 @@
+# Data directories
+lahman/
+savant_leaderboards/
+statcast/
+baseball_ref/
+draft/
+
+# Catch any loose CSVs
+*.csv

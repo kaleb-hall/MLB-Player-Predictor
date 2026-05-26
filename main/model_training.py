@@ -21,7 +21,7 @@ X_val = X_val.replace([np.inf, -np.inf], np.nan)
 
 from xgboost import XGBRegressor
 
-model = XGBRegressor(n_estimators = 500, learning_rate = 0.01, max_depth = 4, subsample = 0.8, colsample_bytree = 0.8)
+model = XGBRegressor(n_estimators = 1500, learning_rate = 0.005, max_depth = 4, subsample = 0.8, colsample_bytree = 0.8)
 model.fit(X_train, y_train)
 predictions = model.predict(X_val)
 
@@ -33,8 +33,7 @@ r2 = r2_score(y_val, predictions)
 
 
 
-# print(mae)
-# print(r2)
+
 X_pred = prediction.drop(columns=drop_cols, errors="ignore")
 X_pred = X_pred.replace([np.inf, -np.inf], np.nan)
 predictions_2025 = model.predict(X_pred)
@@ -42,10 +41,18 @@ predictions_2025 = model.predict(X_pred)
 rankings = prediction[["player_id", "season"]].copy()
 rankings["predicted_OPS"] = predictions_2025
 rankings = rankings.sort_values("predicted_OPS", ascending=False)
-
+# print(mae)
+# print(r2)
 # print(rankings.head(25))
 
 from pybaseball import playerid_reverse_lookup
 names = playerid_reverse_lookup(rankings["player_id"].tolist(), key_type="mlbam")
 rankings = rankings.merge(names[["key_mlbam", "name_first", "name_last"]], left_on="player_id", right_on="key_mlbam", how="left")
 print(rankings[["name_first", "name_last", "predicted_OPS"]].head(60))
+
+
+## Export rankings to csv files for visualization/exporting to somewhere else
+rankings.to_csv("Predicted_rankings.csv", index = False)
+validation_results = [["player_id", "season", "OPS"]].copy()
+validation_results["predicted_OPS"] = predictions
+validation_results.to_csv("validation_results.csv", index = False)

@@ -5,5 +5,9 @@ statcast/
 baseball_ref/
 draft/
 
+# Virtual Environment
+venv/
+
 # Catch any loose CSVs
 *.csv
+

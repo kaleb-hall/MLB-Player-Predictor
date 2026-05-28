@@ -21,8 +21,16 @@ X_val = X_val.replace([np.inf, -np.inf], np.nan)
 
 from xgboost import XGBRegressor
 
-model = XGBRegressor(n_estimators = 1500, learning_rate = 0.005, max_depth = 4, subsample = 0.8, colsample_bytree = 0.8)
+
+model = XGBRegressor(
+    n_estimators = 750,
+    learning_rate = 0.005, 
+    max_depth = 6, 
+    subsample = 0.8, 
+    colsample_bytree = 0.4
+    )
 model.fit(X_train, y_train)
+# model.fit(X_train, y_train, eval_set=[(X_val, y_val)], verbose=False)  
 predictions = model.predict(X_val)
 
 from sklearn.metrics import mean_absolute_error
@@ -38,11 +46,11 @@ X_pred = prediction.drop(columns=drop_cols, errors="ignore")
 X_pred = X_pred.replace([np.inf, -np.inf], np.nan)
 predictions_2025 = model.predict(X_pred)
 
-rankings = prediction[["player_id", "season"]].copy()
+rankings = prediction[["player_id", "season", "OPS"]].copy()
 rankings["predicted_OPS"] = predictions_2025
 rankings = rankings.sort_values("predicted_OPS", ascending=False)
-# print(mae)
-# print(r2)
+print(mae)
+print(r2)
 # print(rankings.head(25))
 
 from pybaseball import playerid_reverse_lookup
@@ -53,6 +61,6 @@ print(rankings[["name_first", "name_last", "predicted_OPS"]].head(60))
 
 ## Export rankings to csv files for visualization/exporting to somewhere else
 rankings.to_csv("Predicted_rankings.csv", index = False)
-validation_results = [["player_id", "season", "OPS"]].copy()
+validation_results = validation[["player_id", "season", "OPS"]].copy()
 validation_results["predicted_OPS"] = predictions
-validation_results.to_csv("validation_results.csv", index = False)
+validation_results.to_csv("validation_results.csv", index=False)
